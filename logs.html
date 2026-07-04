@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Share - ប្រវត្តិនៃសកម្មភាព</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kantumruy Pro', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh; padding: 40px 20px; color: #fff;
+            display: flex; justify-content: center; align-items: flex-start;
+        }
+        .container {
+            width: 100%; max-width: 1100px;
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px;
+            padding: 30px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .header-section {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid rgba(79, 172, 254, 0.2);
+            padding-bottom: 20px; margin-bottom: 25px;
+        }
+        h2 { font-size: 1.5rem; color: #4facfe; display: flex; align-items: center; gap: 10px; }
+        
+        .btn-refresh {
+            padding: 8px 16px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer;
+            transition: 0.3s; box-shadow: 0 4px 15px rgba(0, 242, 254, 0.2);
+        }
+        .btn-refresh:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4); }
+        
+        /* តារាងរចនាបែបទំនើប Responsive */
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+        th {
+            background: rgba(79, 172, 254, 0.15); color: #00f2fe;
+            padding: 14px; font-weight: 600; border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        td { padding: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #e0e0e0; }
+        tr:hover { background: rgba(255, 255, 255, 0.02); }
+        
+        /* ពណ៌សម្គាល់ស្ថានភាព UX Status Badge */
+        .badge {
+            padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+            display: inline-block; text-transform: capitalize;
+        }
+        .badge.success { background: rgba(46, 204, 113, 0.2); border: 1px solid #2ecc71; color: #2ecc71; }
+        .badge.failed { background: rgba(231, 76, 60, 0.2); border: 1px solid #e74c3c; color: #e74c3c; }
+        
+        .text-muted { color: #888; font-size: 0.85rem; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h2>📋 ប្រវត្តិនៃសកម្មភាពប្រព័ន្ធ (Audit Logs)</h2>
+        <button class="btn-refresh" onclick="fetchLogs()">🔄 ធ្វើបច្ចុប្បន្នភាព</button>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>លេខ ID</th>
+                    <th>អ្នកប្រើប្រាស់</th>
+                    <th>សកម្មភាព</th>
+                    <th>IP Address</th>
+                    <th>ប្រព័ន្ធ/Browser</th>
+                    <th>ស្ថានភាព</th>
+                    <th>កាលបរិច្ឆេទ</th>
+                </tr>
+            </thead>
+            <tbody id="logsTableBody">
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #aaa; padding: 30px;">កំពុងទាញយកទិន្នន័យ...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API_URL = "http://localhost/secure_share/api/get_logs.php";
+
+    async function fetchLogs() {
+        const tableBody = document.getElementById('logsTableBody');
+        
+        try {
+            const response = await fetch(API_URL);
+            const result = await response.json();
+
+            if (result.status === "success") {
+                tableBody.innerHTML = "";
+                
+                if (result.data.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #aaa; padding: 30px;">📭 មិនទាន់មានសកម្មភាពណាមួយត្រូវបានកត់ត្រានៅឡើយទេ។</td></tr>`;
+                    return;
+                }
+
+                result.data.forEach(log => {
+                    const row = document.createElement('tr');
+                    
+                    // លៃតម្រឹមការបង្ហាញឈ្មោះគណនី
+                    const username = log.username ? log.username : `<span style="color:#888; font-style:italic;">Guest</span>`;
+                    
+                    // កំណត់ Badge ទៅតាមស្ថានភាព
+                    const statusClass = log.status === 'success' ? 'success' : 'failed';
+                    const statusText = log.status === 'success' ? 'ជោគជ័យ' : 'បរាជ័យ';
+
+                    row.innerHTML = `
+                        <td><strong>#${log.id}</strong></td>
+                        <td>${username} (ID: ${log.user_id ?? 'N/A'})</td>
+                        <td style="color: #4facfe; font-weight: 600;">${log.action}</td>
+                        <td><code>${log.ip_address}</code></td>
+                        <td class="text-muted" title="${log.user_agent}">${log.user_agent}</td>
+                        <td><span class="badge ${statusClass}">${statusText}</span></td>
+                        <td>${log.created_at}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } else {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #e74c3c;">❌ បរាជ័យ៖ ${result.message}</td></tr>`;
+            }
+        } catch (error) {
+            tableBody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #e74c3c;">❌ មានបញ្ហាធ្ងន់ធ្ងរក្នុងការភ្ជាប់ទៅកាន់ Server!</td></tr>`;
+        }
+    }
+
+    // ដំណើរការដំបូងពេលបើក Page ភ្លាម
+    window.onload = fetchLogs;
+</script>
+
+</body>
+</html>

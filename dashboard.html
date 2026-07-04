@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Share - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kantumruy Pro', sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            color: #fff; 
+            padding: 20px;
+        }
+
+        /* 📊 របារប្តូរផ្ទាំង Tab */
+        .tab-container {
+            display: inline-flex; 
+            background: rgba(255, 255, 255, 0.05); 
+            padding: 8px 16px; 
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 12px;
+            margin-bottom: 25px;
+            width: auto;
+            max-width: 100%;
+        }
+
+        .tab-btn {
+            padding: 8px 18px; 
+            border: none; 
+            background: transparent; 
+            color: #ccc; 
+            font-size: 0.95rem; 
+            cursor: pointer; 
+            border-radius: 20px; 
+            transition: 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); 
+            color: #fff; 
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+        }
+
+        /* 🎴 រចនាបថកាតរួម */
+        .card {
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;         
+            min-height: 520px;        
+            margin: 0 auto;
+            display: none;            
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+        }
+
+        .card.active {
+            display: flex;            
+        }
+
+        .card-content {
+            flex-grow: 1; 
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;    
+            border-bottom: 2px solid rgba(56, 239, 125, 0.2); 
+            padding-bottom: 12px;
+            margin-bottom: 25px;
+        }
+
+        h2 { font-size: 1.4rem; color: #38ef7d; margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .user-badge { font-size: 0.85rem; background: rgba(56, 239, 125, 0.2); padding: 4px 12px; border-radius: 20px; color: #38ef7d; border: 1px solid rgba(56, 239, 125, 0.3); }
+
+        .form-group { margin-bottom: 18px; text-align: left; }
+        label { display: block; margin-bottom: 10px; font-size: 0.95rem; color: #ddd; }
+        
+        input {
+            width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: #38ef7d; box-shadow: 0 0 10px rgba(56, 239, 125, 0.4); }
+        
+        button.btn-submit {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none; border-radius: 10px; color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.3s; margin-top: 5px;
+        }
+        button.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56, 239, 125, 0.3); }
+        
+        .btn-logout {
+            width: 100%; padding: 11px; background: transparent; border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px; color: #aaa; font-size: 0.9rem; cursor: pointer; transition: 0.3s; margin-top: auto; 
+        }
+        .btn-logout:hover { background: rgba(231, 76, 60, 0.15); border-color: #e74c3c; color: #fff; }
+        
+        .status-box { margin-top: 15px; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; text-align: center; }
+        .success { background: rgba(46, 204, 113, 0.15); border: 1px solid #2ecc71; color: #2ecc71; }
+        .error { background: rgba(231, 76, 60, 0.15); border: 1px solid #e74c3c; color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="tab-container">
+    <button class="tab-btn active" onclick="switchTab('uploadTab', this)">📥 បញ្ចូលឯកសារ (Upload)</button>
+    <button class="tab-btn" onclick="switchTab('shareTab', this)">🔗 ចែករំលែកឯកសារ</button>
+    <button class="tab-btn" onclick="switchTab('downloadTab', this)">📤 ទាញយកឯកសារ (Download)</button>
+</div>
+
+<div id="uploadTab" class="card active" style="border: 1px solid rgba(46, 204, 113, 0.2); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);">
+    <div class="card-body" style="flex-grow: 1; display: flex; flex-direction: column;">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(46, 204, 113, 0.2); padding-bottom: 15px; margin-bottom: 20px;">
+            <h2 style="color: #2ecc71; margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px;">
+                🔒 ផ្ទាំងបញ្ចូលឯកសារសម្ងាត់
+            </h2>
+            <span class="my-id-badge" style="background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.3); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: bold;">
+                User ID: <span id="uploadUserDisplay">--</span>
+            </span>
+        </div>
+        
+        <form id="uploadForm" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px;"> 
+            <div class="form-group" style="text-align: left;">
+                <label style="display: block; margin-bottom: 10px; color: #a0aec0; font-size: 15px;">ជ្រើសរើសឯកសារដើម្បី Encrypt:</label>
+                <input type="file" id="fileInput" required 
+                       style="width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; box-sizing: border-box; cursor: pointer; transition: 0.3s;"> 
+            </div>
+            
+            <button type="submit" class="btn-submit">
+                🔒 Encrypt និងរក្សាទុកឯកសារ
+            </button>
+        </form>
+        
+        <div id="uploadStatus" class="status-box"></div> 
+    </div>
+    <button type="button" class="btn-logout class-btn-logout">ចាកចេញ (Log Out)</button>
+</div>
+
+<div id="shareTab" class="card">
+    <div class="card-content">
+        <div class="card-header">
+            <h2>🔗 ផ្ទាំងចែករំលែកឯកសារ</h2>
+            <span class="user-badge class-user-id" id="shareUserDisplay">User ID: Loading...</span>
+        </div>
+        <form id="shareForm">
+            <div class="form-group">
+                <label>លេខសម្គាល់ឯកសារ (File ID)</label>
+                <input type="number" id="fileId" placeholder="បញ្ចូលលេខសម្គាល់ File ឧទហរណ៍៖ 1, 2, 3..." required>
+            </div>
+            <div class="form-group">
+                <label>លេខសម្គាល់អ្នកទទួល (Receiver User ID)</label>
+                <input type="number" id="receiverId" placeholder="បញ្ចូល User ID ដែលចង់ផ្ញើឱ្យ" required>
+            </div>
+            <div class="form-group">
+                <label>កូនសោសម្ងាត់ (Encrypted Key for Receiver)</label>
+                <input type="text" id="encKey" placeholder="បញ្ចូលលេខកូដ ឬសោសម្ងាត់សម្រាប់បកស្រាយ" required>
+            </div>
+            <button type="submit" class="btn-submit">🚀 ធ្វើការចែករំលែកឯកសារ</button>
+        </form>
+        <div id="shareStatus" class="status-box"></div>
+    </div>
+    <button type="button" class="btn-logout class-btn-logout">ចាកចេញ (Log Out)</button>
+</div>
+
+<div id="downloadTab" class="card">
+    <div class="card-content">
+        <div class="card-header">
+            <h2>🔓 ទាញយកឯកសារ</h2>
+            <span class="user-badge class-user-id" id="downloadUserDisplay">User ID: Loading...</span>
+        </div>
+        <form id="downloadForm" onsubmit="return false;">
+            <div class="form-group">
+                <label>បញ្ចូលលេខសម្គាល់ឯកសារ (File ID) ដើម្បីដោនឡូត៖</label>
+                <input type="text" id="downloadFileId" placeholder="ឧទាហរណ៍៖ 1, 2, 3..." required>
+            </div>
+            <button type="button" id="btnTestDownload" class="btn-submit">🔓 ទាញយកឯកសារ</button>
+        </form>
+        <div id="downloadStatus" class="status-box"></div>
+    </div>
+    <button type="button" class="btn-logout class-btn-logout">ចាកចេញ (Log Out)</button>
+</div>
+
+<script>
+    const API_BASE = "http://localhost/secure_share/api";
+    const savedUserId = localStorage.getItem('user_id'); 
+
+    // ⚡ ពិនិត្យសិទ្ធិចូលប្រើប្រាស់
+    function checkAuth() {
+        if (!savedUserId || savedUserId === "undefined") {
+            alert("សូមចុះឈ្មោះចូលប្រើប្រាស់ប្រព័ន្ធជាមុនសិន!");
+            window.location.href = "auth.html";
+            return;
+        }
+        
+        if(document.getElementById('uploadUserDisplay')) {
+            document.getElementById('uploadUserDisplay').innerText = savedUserId;
+        }
+        if(document.getElementById('shareUserDisplay')) {
+            document.getElementById('shareUserDisplay').innerText = `User ID: ${savedUserId}`;
+        }
+        if(document.getElementById('downloadUserDisplay')) {
+            document.getElementById('downloadUserDisplay').innerText = `User ID: ${savedUserId}`;
+        }
+    }
+    window.addEventListener('DOMContentLoaded', checkAuth);
+
+    // ⚡ មុខងារប្តូរ Tab
+    function switchTab(tabId, buttonElement) {
+        document.querySelectorAll('.card').forEach(card => card.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        buttonElement.classList.add('active');
+    }
+
+    // 🚀 ដំណើរការ Form បញ្ចូលឯកសារ (Upload API - បានរៀបចំត្រូវតំណែងវិញ)
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusBox = document.getElementById('uploadStatus');
+        const fileInput = document.getElementById('fileInput');
+
+        statusBox.style.display = "block";
+        statusBox.className = "status-box";
+        statusBox.style.background = "rgba(52, 152, 219, 0.15)";
+        statusBox.style.border = "1px solid #3498db";
+        statusBox.style.color = "#3498db";
+        statusBox.innerText = "🔒 កំពុងធ្វើការ Encrypt និងបញ្ជូនឯកសារ...";
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('uploader_id', savedUserId); 
+
+        try {
+            const response = await fetch(`${API_BASE}/upload.php`, {
+                method: 'POST',
+                body: formData 
+            });
+            const data = await response.json();
+
+            if (data.status === "success") {
+                statusBox.className = "status-box success";
+                statusBox.innerHTML = `🎉 ${data.message} <br> <strong>File ID របស់អ្នកគឺ: ${data.file_id}</strong>`;
+                document.getElementById('uploadForm').reset();
+            } else {
+                statusBox.className = "status-box error";
+                statusBox.innerText = "❌ " + data.message;
+            }
+        } catch (error) {
+            statusBox.className = "status-box error";
+            statusBox.innerText = "❌ មានបញ្ហាក្នុងការភ្ជាប់ទៅកាន់ Server!";
+            console.error(error);
+        }
+    });
+
+    // 🚀 ដំណើរការចែករំលែកឯកសារ (Share API)
+    document.getElementById('shareForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusBox = document.getElementById('shareStatus');
+        
+        statusBox.style.display = "block";
+        statusBox.className = "status-box";
+        statusBox.style.background = "rgba(52, 152, 219, 0.15)";
+        statusBox.style.border = "1px solid #3498db";
+        statusBox.style.color = "#3498db";
+        statusBox.innerText = "🔄 កំពុងរក្សាទុកទិន្នន័យចែករំលែក...";
+
+        const payload = {
+            file_id: document.getElementById('fileId').value,
+            shared_by_id: parseInt(savedUserId), 
+            shared_with_id: parseInt(document.getElementById('receiverId').value),
+            encrypted_key_for_receiver: document.getElementById('encKey').value
+        };
+
+        try {
+            const response = await fetch(`${API_BASE}/share.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                statusBox.className = "status-box success";
+                statusBox.innerText = "🎉 " + data.message;
+                document.getElementById('shareForm').reset(); 
+            } else {
+                statusBox.className = "status-box error";
+                statusBox.innerText = "❌ " + data.message;
+            }
+        } catch (error) {
+            statusBox.className = "status-box error";
+            statusBox.innerText = "❌ មានបញ្ហាក្នុងការតភ្ជាប់ទៅកាន់ Server!";
+            console.error(error);
+        }
+    });
+
+    // 🚀 ដំណើរការទាញយកឯកសារ (Download API - ទីតាំងពិតប្រាកដ និងកូដត្រឹមត្រូវ)
+    document.getElementById('btnTestDownload').addEventListener('click', async () => {
+        const fileId = document.getElementById('downloadFileId').value;
+        const statusBox = document.getElementById('downloadStatus');
+        
+        if (!fileId) {
+            alert("សូមបញ្ចូលលេខ ID ឯកសារជាមុនសិន!");
+            return;
+        }
+
+        statusBox.style.display = "block";
+        statusBox.className = "status-box";
+        statusBox.style.background = "rgba(52, 152, 219, 0.15)";
+        statusBox.style.border = "1px solid #3498db";
+        statusBox.style.color = "#3498db";
+        statusBox.innerText = "🔄 កំពុងបង្កើត Token ទាញយក...";
+
+        try {
+            // ផ្ញើ POST ទៅកាន់ download.php ដើម្បីបង្កើត Token និងបញ្ចូលទៅកាន់ Database table download_tokens
+            const response = await fetch(`${API_BASE}/download.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    file_id: parseInt(fileId),
+                    user_id: parseInt(savedUserId) // ចាប់យក User តាមរយៈប្រព័ន្ធ Login ពិតប្រាកដ (User: 30)
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                statusBox.className = "status-box success";
+                statusBox.innerText = "🎉 បង្កើត Token ជោគជ័យ! កំពុងចាប់ផ្តើមទាញយក...";
+                
+                // បើកលីង GET ជាមួយ Token ទៅកាន់ Browser ដើម្បីបង្ខំទាញយក File
+                window.location.href = `${API_BASE}/download.php?token=${data.token}`;
+            } else {
+                statusBox.className = "status-box error";
+                statusBox.innerText = "❌ " + data.message;
+            }
+        } catch (error) {
+            statusBox.className = "status-box error";
+            statusBox.innerText = "❌ មានបញ្ហាក្នុងការតភ្ជាប់ទៅកាន់ Server!";
+            console.error(error);
+        }
+    });
+
+    // 🚀 មុខងារចាកចេញពីប្រព័ន្ធ
+    document.querySelectorAll('.class-btn-logout').forEach(btn => {
+        btn.addEventListener('click', () => {
+            localStorage.removeItem('user_id'); 
+            window.location.href = "auth.html";
+        });
+    });
+</script>
+
+</body>
+</html>

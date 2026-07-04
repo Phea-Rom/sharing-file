@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Share - សមាជិកភាព</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kantumruy Pro', sans-serif; }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: #fff; 
+            padding: 20px;
+            position: relative;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(15px); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px; 
+            padding: 35px; 
+            width: 100%; 
+            max-width: 480px; 
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: center; 
+            align-items: center;    
+            width: 100%;
+            border-bottom: 2px solid rgba(79, 172, 254, 0.2); 
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        h2 { 
+            font-size: 1.4rem; 
+            color: #4facfe; 
+            margin: 0;
+            font-weight: 600;
+            text-align: center;      
+        }
+
+        /* 🔒 របារប្តូរ Sign In / Sign Up ស្ថិតនៅកៀនខាងស្តាំ */
+        .tab-container {
+            position: absolute;      /* 🟢 អណ្តែតសេរី */
+            top: 30px;               /* 🟢 គម្លាតពីខាងលើអេក្រង់ */
+            right: 40px;             /* 🟢 គម្លាតពីខាងស្តាំអេក្រង់ */
+            display: inline-flex; 
+            background: rgba(0, 0, 0, 0.3); 
+            padding: 6px; 
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            width: auto; 
+            max-width: 100%;
+            overflow-x: auto; 
+            z-index: 1000; /* ការពារកុំឱ្យធ្លាក់ជួរលើអេក្រង់តូច */
+        }
+
+        /* 🔘 រចនាបថប៊ូតុង Tab នីមួយៗ */
+        .tab-btn {
+            padding: 10px 20px; 
+            border: none; 
+            background: transparent; 
+            color: #aaa; 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            border-radius: 25px; 
+            transition: 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap; 
+        }
+
+        .tab-btn:hover { 
+            color: #fff; 
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+            color: #fff; 
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: #ddd; }
+        
+        input {
+            width: 100%; padding: 13px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px; color: #fff; font-size: 0.95rem; outline: none; transition: 0.3s;
+        }
+        
+        input:focus { border-color: #00f2fe; box-shadow: 0 0 10px rgba(0, 242, 254, 0.4); }
+        
+        button[type="submit"] {
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none; border-radius: 10px; color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; transition: 0.3s; margin-top: 10px;
+        }
+        
+        button[type="submit"]:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 242, 254, 0.3); }
+        
+        .status-box { margin-top: 15px; padding: 14px; border-radius: 10px; font-size: 0.9rem; display: none; text-align: center; }
+        .success { background: rgba(46, 204, 113, 0.15); border: 1px solid #2ecc71; color: #2ecc71; }
+        .error { background: rgba(231, 76, 60, 0.15); border: 1px solid #e74c3c; color: #e74c3c; }
+        .hidden { display: none; }
+
+        /* 🛡️ CSS កែសម្រួល៖ បង្ខំទំហំឱ្យនៅត្រឹមជ្រុងខាងឆ្វេង មិនឱ្យលាតសន្ធឹងទៅបាំងខាងស្តាំឡើយ */
+        .top-left-panel {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            display: inline-flex;
+            flex-direction: column;
+            gap: 20px;
+            width: auto;
+            max-width: 300px;
+            z-index: 999;
+        }
+
+        .app-brand-logo {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #00f2fe;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 2px 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .screen-profile-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .screen-avatar-wrapper {
+            position: relative;
+            width: 48px;
+            height: 48px;
+        }
+
+        .screen-avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #4facfe;
+        }
+
+        .screen-camera-badge {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.55rem;
+            cursor: pointer;
+        }
+
+        .screen-user-info {
+            text-align: left;
+        }
+
+        .screen-user-info h3 {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .screen-user-info span {
+            font-size: 0.75rem;
+            color: #888;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-left-panel">
+    <div class="app-brand-logo">
+        <span class="logo-shield-icon">🛡️</span> SecureShare
+    </div>
+
+    <div class="screen-profile-box" id="userProfileBox" style="display: none;">
+        <div class="screen-avatar-wrapper">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="userAvatar" alt="Profile">
+            <label for="avatarUpload" class="screen-camera-badge" title="ប្តូររូបភាព Profile">📷</label>
+            <input type="file" id="avatarUpload" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+        </div>
+        <div class="screen-user-info">
+            <h3 id="currentUserName">ឈ្មោះគណនី</h3>
+            <span id="currentUserId">ID: #--</span>
+        </div>
+    </div>
+</div>
+
+<div class="tab-container">
+    <button class="tab-btn active" id="tabSignIn">Sign In</button>
+    <button class="tab-btn" id="tabSignUp">Sign Up</button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 id="formTitle">🔑 ចូលប្រើប្រាស់</h2>
+    </div>
+
+    <div id="signInSection">
+        <form id="signInForm">
+            <div class="form-group">
+                <label>ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+                <input type="text" id="loginUsername" placeholder="វាយឈ្មោះគណនីរបស់ប្អូន" required>
+            </div>
+            <div class="form-group">
+                <label>ពាក្យសម្ងាត់ (Password)</label>
+                <input type="password" id="loginPassword" placeholder="បញ្ចូលពាក្យសម្ងាត់" required>
+            </div>
+            <button type="submit">ចូលទៅកាន់ប្រព័ន្ធ</button>
+        </form>
+        <div id="signInStatus" class="status-box"></div>
+    </div>
+
+    <div id="signUpSection" class="hidden">
+        <form id="signUpForm">
+            <div class="form-group">
+                <label>ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+                <input type="text" id="regUsername" placeholder="ឧ. phearom" required>
+            </div>
+            <div class="form-group">
+                <label>អ៊ីមែល (Email)</label>
+                <input type="email" id="regEmail" placeholder="ឧ. example@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>ពាក្យសម្ងាត់ (Password)</label>
+                <input type="password" id="regPassword" placeholder="បញ្ចូលពាក្យសម្ងាត់" required>
+            </div>
+            <button type="submit">ចុះឈ្មោះគណនីថ្មី</button>
+        </form>
+        <div id="signUpStatus" class="status-box"></div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost/secure_share/api";
+
+    // 💡 ១. មុខងារគ្រប់គ្រង និងបង្ហាញព័ត៌មាន Profile
+    function updateCardProfile() {
+        const username = localStorage.getItem('username');
+        const userId = localStorage.getItem("user_id"); 
+        const avatar = localStorage.getItem('user_avatar');
+        const profileBox = document.getElementById('userProfileBox');
+
+        if (username) {
+            profileBox.style.display = 'flex'; 
+            document.getElementById('currentUserName').innerText = username;
+            document.getElementById('currentUserId').innerText = "ID: #" + (userId && userId !== "undefined" ? userId : "--");
+            if (avatar) {
+                document.getElementById('userAvatar').src = avatar;
+            }
+        } else {
+            profileBox.style.display = 'none'; 
+        }
+    }
+
+    // 💡 ២. មុខងារ Upload រូបភាព Profile
+    function previewAvatar(event) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            document.getElementById('userAvatar').src = reader.result;
+            localStorage.setItem('user_avatar', reader.result);
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    // ឆែកមើលទិន្នន័យរាល់ពេលបើកទំព័រមកភ្លាម
+    window.addEventListener('DOMContentLoaded', updateCardProfile);
+
+    // ==========================================
+    // JavaScript សម្រាប់ប្តូរផ្ទាំងទៅមក (Tab Switcher)
+    // ==========================================
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const signInSection = document.getElementById('signInSection');
+    const signUpSection = document.getElementById('signUpSection');
+    const formTitle = document.getElementById('formTitle');
+
+    tabSignIn.addEventListener('click', () => {
+        tabSignIn.classList.add('active');
+        tabSignUp.classList.remove('active');
+        signInSection.classList.remove('hidden');
+        signUpSection.classList.add('hidden');
+        formTitle.innerText = "🔑 ចូលប្រើប្រាស់";
+    });
+
+    tabSignUp.addEventListener('click', () => {
+        tabSignUp.classList.add('active');
+        tabSignIn.classList.remove('active');
+        signUpSection.classList.remove('hidden');
+        signInSection.classList.add('hidden');
+        formTitle.innerText = "👤 បង្កើតគណនី";
+    });
+
+    // ==========================================
+    // JavaScript ដំណើរការការ SIGN IN
+    // ==========================================
+    document.getElementById('signInForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusBox = document.getElementById('signInStatus');
+        statusBox.style.display = "none";
+
+        const inputUsername = document.getElementById('loginUsername').value;
+
+        const payload = {
+            username: inputUsername,
+            password: document.getElementById('loginPassword').value
+        };
+
+        try {
+            // 🛠️ បានកែតម្រូវ៖ ប្តូរ URL មកប្រើ `${API_BASE}/login.php` និងប្តូរ body មកប្រើ `payload` វិញឱ្យត្រឹមត្រូវ
+            const response = await fetch(`${API_BASE}/login.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            statusBox.style.display = "block";
+            if (data.status === "success") {
+                statusBox.className = "status-box success";
+                statusBox.innerText = "🎉 " + data.message;
+                
+                // 🛠️ បានកែតម្រូវ៖ រក្សាទុក Key ឱ្យត្រូវគ្នាជា 'user_id' ដើម្បីកុំឱ្យចេញ undefined
+                localStorage.setItem('username', inputUsername);
+                localStorage.setItem('user_id', data.user_id); 
+                updateCardProfile(); 
+
+                // 🟢 ផ្លាស់ប្តូរឱ្យរត់ទៅកាន់ dashboard.html វិញភ្លាមៗ
+                setTimeout(() => { window.location.href = "dashboard.html"; }, 1200);
+            } else {
+                statusBox.className = "status-box error";
+                statusBox.innerText = "❌ " + data.message;
+            }
+        } catch (error) {
+            statusBox.style.display = "block";
+            statusBox.className = "status-box error";
+            statusBox.innerText = "❌ មានបញ្ហាភ្ជាប់ទៅកាន់ Server!";
+        }
+    });
+
+    // ==========================================
+    // JavaScript ដំណើរការការ SIGN UP
+    // ==========================================
+    document.getElementById('signUpForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusBox = document.getElementById('signUpStatus');
+        statusBox.style.display = "none";
+
+        const inputUsername = document.getElementById('regUsername').value;
+
+        const payload = {
+            username: inputUsername,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value
+        };
+
+        try {
+            const response = await fetch(`${API_BASE}/register.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            statusBox.style.display = "block";
+            if (data.status === "success") {
+                statusBox.className = "status-box success";
+                statusBox.innerText = "🎉 " + data.message;
+
+                // 🛠️ បានកែតម្រូវ៖ ឱ្យរក្សាទុកជា 'user_id' ដូចគ្នាដើម្បីកុំឱ្យមានកំហុសពេលចុះឈ្មោះរួច
+                localStorage.setItem('username', inputUsername);
+                localStorage.setItem('user_id', data.user_id); 
+                
+                // ផ្ទេរទៅកាន់ទំព័រ dashboard.html
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+            } else {
+                statusBox.className = "status-box error";
+                statusBox.innerText = "❌ " + data.message;
+            }
+        } catch (error) {
+            statusBox.style.display = "block";
+            statusBox.className = "status-box error";
+            statusBox.innerText = "❌ មានបញ្ហាភ្ជាប់ទៅកាន់ Server!";
+        }
+    });
+</script>
+
+</body>
+</html>
